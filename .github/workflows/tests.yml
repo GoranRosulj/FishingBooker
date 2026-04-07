@@ -1,0 +1,32 @@
+# Runs pytest against the live API (manual trigger only).
+
+name: Tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          BASIC_AUTH_USER: ${{ secrets.BASIC_AUTH_USER }}
+          BASIC_AUTH_PASS: ${{ secrets.BASIC_AUTH_PASS }}
+          X_DEVICE_ID: ${{ secrets.X_DEVICE_ID }}
+          X_APPLICATION: ${{ secrets.X_APPLICATION }}
+          X_DEVICE: ${{ secrets.X_DEVICE }}
+          TOKEN: ${{ secrets.TOKEN }}
+          USER_AGENT: ${{ secrets.USER_AGENT }}
+        run: pytest tests/ -v --tb=short
